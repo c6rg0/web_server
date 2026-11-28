@@ -1,5 +1,4 @@
-#ifndef RESPONSE_H
-#define RESPONSE_H
+#pragma once
 
 #include "request.h"
 #include "server.h"
@@ -56,5 +55,3 @@ private:
         { 505, "505 HTTP Version Not Supported" },
     };
 };
-
-#endif

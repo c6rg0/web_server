@@ -1,5 +1,4 @@
-#ifndef REQUEST_H
-#define REQUEST_H
+#pragma once
 
 #include "server.h"
 #include <string>
@@ -21,5 +20,3 @@ private:
     void log_request(char* buffer);
     bool lexer(char* buffer);
 };
-
-#endif

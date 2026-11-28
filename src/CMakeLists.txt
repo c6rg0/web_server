@@ -5,7 +5,6 @@ add_executable(web-server
     server.cpp
     request.cpp
     response.cpp
-    config.cpp
 )
 
 option(ENABLE_TESTS "Enable tests" OFF)

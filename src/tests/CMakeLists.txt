@@ -4,7 +4,6 @@ add_executable(tests
     ../server.cpp
     ../request.cpp
     ../response.cpp
-    ../config.cpp
 )
 target_link_libraries(tests PRIVATE gtest)
 add_test(tests tests)
