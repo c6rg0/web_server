@@ -13,11 +13,13 @@ public:
         : client(std::move(s))
     {}
     bool handler(void);
-    void log_request(char* buffer);
-    bool lexer(char* buffer);
+
 
 private:
     Socket client;
+
+    void log_request(char* buffer);
+    bool lexer(char* buffer);
 };
 
 #endif

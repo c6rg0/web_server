@@ -16,17 +16,17 @@ bool Request::handler(void)
     //  memory is required by reading the header before the
     //  payload (if it has one attached). Then converting the
     //  header to string to use with regex later.
-    char buffer [8192];
-    ssize_t request = ::read(client.fd(), buffer, sizeof(buffer));
 
-    if (request <= 0) {
-        std::cerr << "(Request contains no data or read error)" << std::endl;
+    char buffer [8192];
+    ssize_t request = ::recv(client.fd(), buffer, sizeof(buffer), 0);
+
+    if (request == SO_ERROR){
+        std::cerr << "Client disconnected" << std::endl;
         return true;
     }
 
     // std::cerr << buffer << std::endl;
 
-    log_request(buffer);
     bool corrupt = lexer(buffer);
     return corrupt;
 }
@@ -60,6 +60,7 @@ bool Request::lexer(char* buffer)
     char* token = std::strtok(buffer, " \n\r\t");
     if (!token) {
         std::cerr << "Lexer couldn't get method" << std::endl;
+        log_request(buffer);
         return true;
     }
     method = token;
@@ -67,6 +68,7 @@ bool Request::lexer(char* buffer)
     token = std::strtok(nullptr, " \n\r\t");
     if (!token) {
         std::cerr << "Lexer couldn't get target" << std::endl;
+        log_request(buffer);
         return true;
     }
     target = token;
@@ -74,6 +76,7 @@ bool Request::lexer(char* buffer)
     token = std::strtok(nullptr, " \n\r\t");
     if (!token) {
         std::cerr << "Lexer couldn't get protocol" << std::endl;
+        log_request(buffer);
         return true;
     }
     protocol = token;
