@@ -7,9 +7,7 @@
 
 class Response {
 public:
-    explicit Response(Socket s)
-        : client(std::move(s))
-    {}
+	explicit Response(Socket s);
     void handler(std::string method, std::string target);
 
 private:
@@ -19,7 +17,7 @@ private:
     std::string method, target;
 
     std::string get_content(std::string target);
-    std::string get_error_content();
+    std::string get_error_content(void);
     void write(std::string payload);
 
     // clang-format off

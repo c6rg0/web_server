@@ -10,6 +10,10 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
+Request::Request(Socket s)
+    : client(std::move(s))
+{}
+
 bool Request::handler(void)
 {
     // TODO: Use a vector and not a char*, and find out how much

@@ -4,35 +4,25 @@
 
 class Socket {
 public:
-    explicit Socket(int fd)
-        : fd_(fd)
-    {}
-    ~Socket();
-
+    explicit Socket(int fd);
     Socket(const Socket&) = delete;
     Socket& operator=(const Socket&) = delete;
-    Socket(Socket&& o) noexcept
-        : fd_(std::exchange(o.fd_, -1))
-    {}
+    Socket(Socket&& o) noexcept;
 
-    int fd() const
-    {
-        return fd_;
-    }
+    int fd() const;
+    ~Socket(void);
 
 private:
     int fd_ = -1;
-};
 
-Socket init_server_sock();
+};
 
 class Server {
 public:
-    explicit Server(void)
-        : socket(init_server_sock())
-    {}
-    void worker();
+    explicit Server(void);
+    void worker(void);
 
 private:
+    Socket init_socket(void);
     Socket socket;
 };

@@ -14,6 +14,10 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
+Response::Response(Socket s)
+    : client(std::move(s))
+{}
+
 void Response::handler(std::string method, std::string target)
 {
     this->method = method;
@@ -112,7 +116,7 @@ std::string Response::get_content(std::string file_name)
     return stream.str();
 }
 
-std::string Response::get_error_content()
+std::string Response::get_error_content(void)
 {
     std::string http_response;
     auto iterator = http_messages.find(http_status);

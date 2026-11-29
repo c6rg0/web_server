@@ -8,9 +8,7 @@ public:
     // TODO: Should the below be a map called tokens?
     std::string method, target, protocol /*, content_type */;
 
-    explicit Request(Socket s)
-        : client(std::move(s))
-    {}
+    explicit Request(Socket s);
     bool handler(void);
 
 

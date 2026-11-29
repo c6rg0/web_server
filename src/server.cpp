@@ -8,15 +8,32 @@
 #include <sys/socket.h>
 #include <unistd.h> // open(), write(), close()
 
-Socket::~Socket()
+Socket::Socket(int fd)
+    : fd_(fd)
+{}
+
+Socket::Socket(Socket&& o) noexcept
+    : fd_(std::exchange(o.fd_, -1))
+{}
+
+int Socket::fd() const
+{
+    return fd_;
+}
+
+Socket::~Socket(void)
 {
     if (fd_ >= 0)
         close(fd_);
 }
 
-Socket init_server_sock()
+Server::Server()
+    : socket(init_socket())
+{}
+
+Socket Server::init_socket(void)
 {
-    int sockfd = socket(AF_INET, SOCK_STREAM, 0);
+    int sockfd = ::socket(AF_INET, SOCK_STREAM, 0);
     if (sockfd == -1) {
         std::cerr << "(Socket error)" << std::endl;
         exit(1);
@@ -26,7 +43,7 @@ Socket init_server_sock()
 
 #ifdef reuse_address
     int i_socket_option = 1;
-    if (setsockopt(sockfd, SOL_SOCKET, SO_REUSEADDR, (void *) &i_socket_option,
+    if (::setsockopt(sockfd, SOL_SOCKET, SO_REUSEADDR, (void *) &i_socket_option,
                    sizeof(i_socket_option)) == -1) {
         std::cerr << "(Set socket option error)" << std::endl;
         exit(1);
@@ -39,7 +56,7 @@ Socket init_server_sock()
     addr.sin_port = htons(config::port);
     addr.sin_addr.s_addr = htonl(INADDR_ANY);
 
-    if (bind(sockfd, (sockaddr *) &addr, sizeof(addr)) != 0) {
+    if (::bind(sockfd, (sockaddr *) &addr, sizeof(addr)) != 0) {
         std::cerr << "(Socket bind failed)" << std::endl;
         exit(1);
     }
@@ -58,7 +75,7 @@ void Server::worker(void)
         sockaddr_in client_addr;
         socklen_t client_len = sizeof(client_addr);
         int clientfd =
-            accept(socket.fd(), (sockaddr *) &client_addr, &client_len);
+            ::accept(socket.fd(), (sockaddr *) &client_addr, &client_len);
 
         if (clientfd < 0) {
             std::cerr << "(Accept error)" << std::endl;
