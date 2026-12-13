@@ -5,6 +5,8 @@
 #include <cerrno>
 #include "../server.h"
 
+/* Class Socket */
+
 bool fdIsOpen(int fd) {
     return fcntl(fd, F_GETFD) != -1 || 
         errno != EBADF;
@@ -13,7 +15,7 @@ bool fdIsOpen(int fd) {
 TEST(SocketTest, ClosesFdOnDestruction) {
     int fd;
     {
-        int sockfd = socket(AF_INET, SOCK_STREAM, 0);
+        int sockfd = ::socket(AF_INET, SOCK_STREAM, 0);
         Socket s(sockfd);
         fd = s.fd();
         EXPECT_TRUE(fdIsOpen(fd));
@@ -22,7 +24,7 @@ TEST(SocketTest, ClosesFdOnDestruction) {
 }
 
 TEST(SocketTest, MoveTransfersOwnership) {
-    int sockfd = socket(AF_INET, SOCK_STREAM, 0);
+    int sockfd = ::socket(AF_INET, SOCK_STREAM, 0);
 
     Socket a(sockfd);
     int fd = a.fd();

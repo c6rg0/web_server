@@ -3,53 +3,41 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
   };
 
-  outputs = { self, nixpkgs }: {
-    packages = nixpkgs.lib.genAttrs [ "x86_64-linux" ] (system:
-    let
-      pkgs = import nixpkgs { inherit system; };
-      lib = nixpkgs.lib;
-      tests = true;
-    in
-    rec {
+  outputs = { self, nixpkgs }:
+  let
+    system = "x86_64-linux";
+    pkgs = import nixpkgs { inherit system; };
+    lib = nixpkgs.lib;
+    tests = true;
+  in
+  {
+    packages.${system} = rec {
       web-server = pkgs.stdenv.mkDerivation {
         pname = "web-server";
         version = "1.0.0";
-
         src = ./.;
 
         nativeBuildInputs = with pkgs; [ 
-          gcc
           cmake
           ninja
-          gtest
         ];
 
-        buildInputs = with pkgs; [ 
-          clang-tools
-          cloudflared
-          apacheHttpd # for testing
-        ];
+        buildInputs = lib.optional tests pkgs.gtest;
 
-        cmakeFlags = [
-          (lib.optional (tests) "-DENABLE_TESTS=1")
-        ];
+        cmakeFlags = lib.optional tests "-DENABLE_TESTS=1";
         makeTarget = "web-server";
         enableParallelBuilding = true;
-
-        installPhase = ''
-          mkdir -p $out/bin
-          mv src/web-server $out/bin/
-
-          if [ -f "src/tests/tests" ]; then
-            mv src/tests/tests $out/bin/
-            $out/bin/tests
-          fi
-        '';
       };
-    });
+      default = web-server;
+    };
 
-    defaultPackage = {
-      x86_64-linux = self.packages.x86_64-linux.web-server;
+    devShells.${system}.default = pkgs.mkShell {
+      inputsFrom = [ self.packages.${system}.web-server ];
+      packages = with pkgs; [
+        clang-tools
+        cloudflared
+        apacheHttpd
+      ];
     };
   };
 }
